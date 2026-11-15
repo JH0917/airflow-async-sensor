@@ -291,7 +291,7 @@ class CustomTaskCompletionTrigger(BaseTrigger):
 
 <div class="section">
   <h2>Upstream</h2>
-  <p>Airflow 3 split the Triggerer into a supervisor and a subprocess. Reading it, I found another path to the stuck-deferred symptom: the supervisor can keep a trigger in <code>running_triggers</code> while nothing runs it in the subprocess. My patch compares the trigger ids the supervisor tracks against the ones the subprocess actually runs each sync cycle and drops only the stranded ids so they are rebuilt, instead of restarting the whole Triggerer, with a <code>triggers.state_mismatch</code> metric and tests (<a href="https://github.com/apache/airflow/pull/68792">apache/airflow#68792</a>, submitted).</p>
+  <p>Airflow 3 split the Triggerer into a supervisor and a subprocess. Reading it, I found another path to the stuck-deferred symptom: the supervisor can keep a trigger in <code>running_triggers</code> while nothing runs it in the subprocess. My patch compares the trigger ids the supervisor tracks against the ones the subprocess actually runs each sync cycle and drops only the stranded ids so they are rebuilt, instead of restarting the whole Triggerer, with a <code>triggers.state_mismatch</code> metric and tests (<a href="https://github.com/apache/airflow/pull/68792">apache/airflow#68792</a>, merged for Airflow 3.5.0).</p>
 </div>
 
 <p class="tag">Apache Airflow 2.6.2 / Python asyncio / Triggerer</p>
