@@ -284,7 +284,13 @@ class CustomTaskCompletionTrigger(BaseTrigger):
 
   <p><strong>Rollout.</strong> A sensor went async when its DAG hash mod 100 was below a target percentage: 25 → 50 → 75 → 100%, with 0 as instant fallback to reschedule mode. Completed June 3, 2026, after which the sensor pool's 100-slot reservation was lifted. Reviewed with my team and the DBA team throughout.</p>
 
-  <p><strong>Logs.</strong> Triggerer logs only appeared after a task finished, because the log URL used the Triggerer pod's name, which DNS could not resolve for a Deployment. Setting <code>hostname_callable</code> to <code>airflow.utils.net:get_host_ip_address</code> registers the pod IP instead and restored live logs.</p>
+  <p><strong>Logs.</strong> Triggerer logs only appeared after a task finished. Airflow requests live logs from the <code>host_name</code> the Triggerer registers in the Meta DB (<code>hostname_callable</code> first, falling back to FQDN), which was its pod name, and only one of the two components had a pod name DNS could resolve:</p>
+  <table>
+    <tr><th></th><th>Kind</th><th>Pod name</th><th>DNS</th></tr>
+    <tr><td>Scheduler</td><td>StatefulSet</td><td>Stable</td><td>Resolvable via headless Service</td></tr>
+    <tr><td>Triggerer</td><td>Deployment</td><td>Changes on deploy</td><td><strong>Not resolvable</strong></td></tr>
+  </table>
+  <p>Adding a Service for the Triggerer had no effect: the registered value was still the pod name, not the Service DNS. Setting <code>hostname_callable</code> to <code>airflow.utils.net:get_host_ip_address</code> in the Helm chart registers the pod IP instead, which is directly routable, and live logs came back.</p>
 </div>
 
 <hr>
